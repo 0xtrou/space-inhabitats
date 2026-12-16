@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Moon Base · Selene Basin | Space Inhabitats</title>
+  <meta
+    name="description"
+    content="Explore Selene Basin on foot or in flight. A real-time 3D Moon Base built with Three.js."
+  />
+  <meta property="og:title" content="Moon Base · Selene Basin" />
+  <meta
+    property="og:image"
+    content="https://inhabitats.solo.engineer/selene.webp"
+  />
+  <link rel="icon" href="/aether.svg" />
+  <body>
+    <main></main>
+    <header>
+      <strong
+        ><svg viewBox="0 0 48 48">
+          <circle cx="24" cy="24" r="15" />
+          <ellipse
+            cx="24"
+            cy="24"
+            rx="25"
+            ry="6"
+            transform="rotate(-35 24 24)"
+          /></svg
+        >AETHER</strong
+      >
+      <aside>
+        <button id="sound" title="Ambient audio">
+          <svg><path d="M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4" /></svg></button
+        ><button id="full" title="Full screen">
+          <svg><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5" /></svg>
+        </button>
+      </aside>
+    </header>
+    <section>
+      <small>Moon Base</small>
+      <h1>Selene Basin</h1>
+      <div id="facts"></div>
+    </section>
+    <footer>
+      <button id="mode">F · Fly</button
+      ><button id="reset" title="Return to landing site (R)">↺</button
+      ><button id="help" title="Controls">?</button>
+    </footer>
+    <article hidden>
+      <button title="Close">×</button>
+      <h2>Explore Moon Base</h2>
+      <p>
+        Click to capture the mouse or drag to look around. Esc releases the
+        mouse.
+      </p>
+      <p>
+        W A S D · Move<br />Shift · Move faster<br />Space · Jump / rise<br />Ctrl
+        or Q · Descend<br />E · Lift / throw cargo<br />G · Drop cargo<br />F ·
+        Fly / walk<br />R · Return to landing site<br />H · Hide interface<br />Scroll
+        · Zoom lens
+      </p>
+      <p>
+        Through the atrium, turn left for the growing bays or right for the
+        sleeping quarters. Look for LAB / ACCESS on the curved glass walls to
+        enter the labs. The solar field is southwest.
+      </p>
+    </article>
+    <div id="hint"></div>
+    <div id="loading" role="status">Loading Moon Base…</div>
+    <script type="module" src="/main.js"></script>
+  </body>
+</html>
