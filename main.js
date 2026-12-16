@@ -19,13 +19,17 @@ document
   .forEach((icon) => icon.setAttribute('viewBox', '0 0 24 24'))
 const loading = $('#loading')
 const canvas = document.createElement('canvas')
+canvas.setAttribute(
+  'aria-label',
+  'Moon Base in 3D. Select Controls to learn how to move.',
+)
 const context = canvas.getContext('webgl2', {
   powerPreference: 'high-performance',
 })
 if (!context) {
-  loading.textContent =
+  loading.querySelector('span').textContent =
     'Moon Base needs WebGL 2. Enable hardware acceleration and reload.'
-  throw new Error(loading.textContent)
+  throw new Error(loading.querySelector('span').textContent)
 }
 const renderer = new T.WebGLRenderer({ canvas, context })
 renderer.toneMapping = T.ACESFilmicToneMapping

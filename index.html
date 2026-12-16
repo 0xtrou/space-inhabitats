@@ -1,34 +1,101 @@
 <!doctype html>
 <html lang="en">
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Moon Base · Selene Basin | Space Inhabitats</title>
-  <meta
-    name="description"
-    content="Explore Selene Basin on foot or in flight. A real-time 3D Moon Base built with Three.js."
-  />
-  <meta property="og:title" content="Moon Base · Selene Basin" />
-  <meta
-    property="og:image"
-    content="https://inhabitats.solo.engineer/selene.webp"
-  />
-  <link rel="icon" href="/aether.svg" />
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Moon Base · Explore Selene Basin in 3D | Space Inhabitats</title>
+    <meta
+      name="description"
+      content="Walk or fly through a fictional Moon base in your browser. Explore glass labs, a garden and crew quarters in Selene Basin, a free 3D game by 0xtrou."
+    />
+    <link rel="canonical" href="https://inhabitats.solo.engineer/" />
+    <meta name="robots" content="max-image-preview:large" />
+    <meta name="theme-color" content="#06090d" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Space Inhabitats" />
+    <meta property="og:url" content="https://inhabitats.solo.engineer/" />
+    <meta property="og:title" content="Moon Base · Selene Basin" />
+    <meta
+      property="og:description"
+      content="Fly above the domes or walk into the garden. Explore a lunar settlement in real time in your browser."
+    />
+    <meta
+      property="og:image"
+      content="https://inhabitats.solo.engineer/moon-base.jpg"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Blue foliage frames the illuminated entrance to the glass dome of Selene Basin."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Moon Base · Selene Basin" />
+    <meta
+      name="twitter:description"
+      content="A free 3D exploration game set inside a lunar settlement. Play on desktop with a keyboard and mouse."
+    />
+    <meta
+      name="twitter:image"
+      content="https://inhabitats.solo.engineer/moon-base.jpg"
+    />
+    <meta
+      name="twitter:image:alt"
+      content="A walkway leading to the atrium of Selene Basin under a starry sky."
+    />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "VideoGame",
+        "@id": "https://inhabitats.solo.engineer/#game",
+        "name": "Moon Base · Selene Basin",
+        "alternateName": "Space Inhabitats",
+        "thumbnailUrl": "https://inhabitats.solo.engineer/aether.png",
+        "url": "https://inhabitats.solo.engineer/",
+        "image": "https://inhabitats.solo.engineer/moon-base.jpg",
+        "screenshot": [
+          "https://inhabitats.solo.engineer/atrium.webp",
+          "https://inhabitats.solo.engineer/gallery.webp"
+        ],
+        "description": "A free, single-player 3D exploration game set in a fictional lunar settlement. Walk, fly and move cargo in low gravity.",
+        "inLanguage": "en",
+        "genre": "Science fiction exploration",
+        "applicationCategory": "GameApplication",
+        "gamePlatform": "Desktop web browser",
+        "playMode": "https://schema.org/SinglePlayer",
+        "browserRequirements": "WebGL 2, keyboard and mouse or trackpad",
+        "isAccessibleForFree": true,
+        "author": {
+          "@type": "Person",
+          "name": "0xtrou",
+          "url": "https://github.com/0xtrou"
+        },
+        "subjectOf": [
+          {
+            "@type": "WebPage",
+            "url": "https://inhabitats.solo.engineer/guide/",
+            "name": "Selene Basin field guide"
+          },
+          {
+            "@type": "SoftwareSourceCode",
+            "name": "Space Inhabitats",
+            "codeRepository": "https://github.com/0xtrou/space-inhabitats",
+            "programmingLanguage": "JavaScript",
+            "license": "https://github.com/0xtrou/space-inhabitats/blob/main/LICENSE"
+          }
+        ]
+      }
+    </script>
+    <link rel="icon" href="/aether.png" type="image/png" />
+  </head>
   <body>
-    <main></main>
+    <main aria-label="Explore Selene Basin in 3D"></main>
     <header>
       <strong
-        ><svg viewBox="0 0 48 48">
-          <circle cx="24" cy="24" r="15" />
-          <ellipse
-            cx="24"
-            cy="24"
-            rx="25"
-            ry="6"
-            transform="rotate(-35 24 24)"
-          /></svg
-        >AETHER</strong
+        ><img src="/aether.png" width="52" height="52" alt="" />AETHER</strong
       >
       <aside>
+        <a class="guide" href="/guide/">Field guide</a>
         <button id="sound" title="Ambient audio">
           <svg><path d="M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4" /></svg></button
         ><button id="full" title="Full screen">
@@ -50,6 +117,11 @@
       <button title="Close">×</button>
       <h2>Explore Moon Base</h2>
       <p>
+        Selene Basin is a fictional lunar settlement in Space Inhabitats, a free
+        exploration game by 0xtrou. Walk or fly at your own pace. There are no
+        timers or missions.
+      </p>
+      <p>
         Click to capture the mouse or drag to look around. Esc releases the
         mouse.
       </p>
@@ -66,7 +138,13 @@
       </p>
     </article>
     <div id="hint"></div>
-    <div id="loading" role="status">Loading Moon Base…</div>
+    <div id="loading" role="status">
+      <div>
+        <span>Loading Moon Base…</span>
+        <noscript><p>Enable JavaScript to play in 3D.</p></noscript>
+        <p><a href="/guide/">Explore the illustrated field guide</a></p>
+      </div>
+    </div>
     <script type="module" src="/main.js"></script>
   </body>
 </html>

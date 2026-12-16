@@ -1,3 +1,5 @@
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import * as T from 'three'
 import { Water } from 'three/addons/objects/Water.js'
 import { ImprovedNoise } from 'three/addons/math/ImprovedNoise.js'
@@ -31,125 +33,234 @@ function waterNormals() {
   return map
 }
 
-// A ruffled fan with pleats that catch the light at grazing angles.
-function fanLeaf(widthSegments, heightSegments) {
-  const shape = new T.PlaneGeometry(1, 1, widthSegments, heightSegments)
-  const { position, uv } = shape.attributes
-  for (let i = 0; i < position.count; i++) {
-    const t = uv.getY(i),
-      u = uv.getX(i) * 2 - 1
-    const rib = 0.5 + 0.5 * Math.cos(u * 33)
-    const width = Math.sin(t * 1.56) * (1 - 0.18 * t ** 5)
-    const height =
-      t *
-      (1 -
-        0.36 * u * u +
-        0.058 * Math.sin(14 * u + t) -
-        0.18 * t ** 4 * (1 - rib) ** 3)
-    position.setXYZ(
-      i,
-      u * width * 0.57,
-      height,
-      t * t * (0.48 + 0.24 * u * u + 0.13 * Math.sin(7 * u + 4 * t)) +
-        width * 0.052 * rib,
-    )
-  }
-  shape.computeVertexNormals()
-  return shape
-}
-function fans(scene, planters, random, clock) {
-  const surface = document.createElement('canvas')
-  surface.width = surface.height = 512
-  const ctx = surface.getContext('2d')
-  const tint = ctx.createLinearGradient(0, 0, 0, 512)
-  tint.addColorStop(0, '#e8f8ff')
-  tint.addColorStop(0.035, '#a9efea')
-  tint.addColorStop(0.23, '#548e92')
-  tint.addColorStop(0.66, '#244b4e')
-  tint.addColorStop(1, '#020b13')
-  ctx.fillStyle = tint
-  ctx.fillRect(0, 0, 512, 512)
-  for (let i = 0; i < 280; i++) {
-    const x = random() * 512
-    ctx.strokeStyle = 'rgba(102,247,255,' + random() * 0.8 + ')'
-    ctx.lineWidth = random() * 1.4
-    ctx.beginPath()
-    ctx.moveTo(x, 0)
-    ctx.quadraticCurveTo(x + random() * 16 - 8, 130, x, random() * 512)
-    ctx.stroke()
-  }
-  for (let i = 0; i < 390; i++) {
-    ctx.fillStyle = 'rgba(234,255,252,' + random() + ')'
-    ctx.fillRect(random() * 512, random() ** 2 * 240, random() * 3, 2)
-  }
-  const map = new T.CanvasTexture(surface)
-  map.colorSpace = T.SRGBColorSpace
-  const membrane = new T.MeshStandardMaterial({
-    map,
-    side: T.DoubleSide,
-    bumpMap: map,
-    bumpScale: 0.006,
-    roughness: 0.48,
-    emissiveMap: map,
-    emissive: 0x82b8c8,
-    emissiveIntensity: 0.11,
-  })
-  membrane.onBeforeCompile = (shader) => {
-    shader.uniforms.windTime = clock
-    shader.vertexShader =
-      'uniform float windTime;\n' +
-      shader.vertexShader.replace(
-        '#include <begin_vertex>',
-        `
-      vec3 transformed=position;
-      if(length(instanceMatrix[3].xz)<17.5 || length(vec2(abs(instanceMatrix[3].x)-32.,instanceMatrix[3].z))<12.55){
-        transformed.z+=uv.y*uv.y*.085*sin(windTime*1.65+instanceMatrix[3].x*.74+uv.x);
+function grove(scene, planters, random, clock) {
+  const fronds = [],
+    leaves = [],
+    limbs = []
+  const add = (list, x, y, z, width, height, angle, tilt, tint) =>
+    list.push({ x, y, z, width, height, angle, tilt, tint })
+  for (const { x, y, z, h } of planters) {
+    const a = 2.4 * x + z
+    const blue = x > -23 || Math.abs(z) > 9
+    const color = blue ? 0x87dfff : 0xffc780
+    add(leaves, x, y, z, h * 0.68, h * 0.88, a, 0, color)
+    if (h > 1.12) {
+      for (let k = 0; k < 3; k++) {
+        const b = a + 2.09 * k
+        add(
+          leaves,
+          x + 0.18 * Math.cos(b),
+          y,
+          z + 0.18 * Math.sin(b),
+          h * 0.58,
+          h * (0.47 + 0.11 * k),
+          b,
+          0.36,
+          blue ? 0x7acbea : 0xadffac,
+        )
       }
-    `,
+    }
+    for (let j = 0; j < 3; j++) {
+      const b = a + j * 2.09
+      add(
+        fronds,
+        x + 0.16 * h * Math.cos(b),
+        y,
+        z + 0.16 * h * Math.sin(b),
+        h * 0.63,
+        h * (0.23 + 0.2 * random()),
+        b,
+        0.16,
+        blue ? 0x71eafe : 0xffea97,
       )
-  }
-  const count = 13
-  const fans = new T.InstancedMesh(
-    fanLeaf(34, 10),
-    membrane,
-    planters.length * count,
-  )
-  fans.geometry.userData.reflection = fanLeaf(9, 4)
-  const stem = new T.Object3D()
-  const color = new T.Color()
-  let index = 0
-  for (const { x, z, h, y, spread = 0.28 } of planters) {
-    const variety = 0.5 + 0.5 * Math.sin(x * 2.3 + z * 4.6)
-    for (let j = 0; j < count; j++) {
-      const a = j * 2.4 + x
-      const height = h * (0.36 + (0.56 * j) / count) * (0.8 + 0.35 * random())
-      stem.position.set(x + spread * Math.sin(a), y, z + spread * Math.cos(a))
-      stem.rotation.set(
-        0.93 - (1.34 * j) / count - 0.21 * variety,
-        a,
-        random() * 0.32 - 0.16,
-        'YXZ',
-      )
-      stem.scale.set(
-        height * (0.23 + 0.35 * variety),
-        height * (1 - 0.27 * variety),
-        height * 0.73,
-      )
-      stem.updateMatrix()
-      const nursery = x < -23 && Math.abs(z) < 9
-      color.setHSL(
-        nursery
-          ? 0.08 + random() * 0.16
-          : 0.33 + 0.27 * variety + random() * 0.1,
-        0.58,
-        0.4 + random() * 0.3,
-      )
-      fans.setColorAt(index, color)
-      fans.setMatrixAt(index++, stem.matrix)
     }
   }
-  fans.castShadow = fans.receiveShadow = true
-  scene.add(fans)
+  for (let i = 0; i < 123; i++) {
+    const a = 0.71 + (i * (2 * Math.PI - 1.42)) / 122
+    const r = 5.13 + random() * 0.22
+    const h = 0.39 + random() ** 2 * 0.89
+    add(
+      i % 3 ? fronds : leaves,
+      Math.sin(a) * r,
+      0.4,
+      Math.cos(a) * r - 7.7,
+      0.61 + random() * 0.52,
+      h,
+      a + i * 2.4,
+      random() * 0.22,
+      i % 4 ? 0x96f3ce : 0xe8ed89,
+    )
+  }
+
+  // A curved, fluted branch tapers down to its growing tip.
+  function branch(points, root, tip, segments) {
+    const curve = new T.CatmullRomCurve3(points)
+    const tube = new T.TubeGeometry(curve, segments, 1, 12)
+    const { position, uv } = tube.attributes
+    const p = new T.Vector3()
+    for (let i = 0; i < position.count; i++) {
+      const t = uv.getX(i),
+        u = uv.getY(i)
+      const centre = curve.getPointAt(t)
+      const radius =
+        T.MathUtils.lerp(root, tip, Math.sqrt(t)) *
+        (1 + 0.11 * Math.sin(u * Math.PI * 12 + 5 * t))
+      p.fromBufferAttribute(position, i)
+        .sub(centre)
+        .multiplyScalar(radius)
+        .add(centre)
+      position.setXYZ(i, p.x, p.y, p.z)
+      uv.setXY(i, u, (t * curve.getLength()) / 1.6)
+    }
+    tube.computeVertexNormals()
+    limbs.push(tube)
+    return curve
+  }
+  for (const side of [-1, 1]) {
+    const x = 5.6 * side
+    const at = (dx, y, dz) => new T.Vector3(x + side * dx, y, dz - 8)
+    const trunk = branch(
+      [
+        at(0, 0.12, 0),
+        at(0.27, 1.5, -0.14),
+        at(-0.16, 3, -0.32),
+        at(0.38, 4.1, -0.14),
+        at(0.09, 5.35, 0.55),
+      ],
+      0.44,
+      0.044,
+      40,
+    )
+    for (let i = 0; i < 13; i++) {
+      const a = i * 2.4 + side,
+        base = trunk.getPointAt(0.36 + 0.049 * i)
+      const reach = (1.58 + random() * 1.18) * (1 - i * 0.035)
+      const end = base
+        .clone()
+        .add(
+          new T.Vector3(
+            Math.sin(a) * reach,
+            0.65 + random() * 0.77,
+            Math.cos(a) * reach,
+          ),
+        )
+      const bend = base.clone().lerp(end, 0.53)
+      bend.y -= 0.34
+      const fork = branch([base, bend, end], 0.118 - i * 0.004, 0.018, 12)
+      add(fronds, end.x, end.y, end.z, 1.28, 0.86, a, 0.51, 0xb7e099)
+      for (let j = 0; j < 4; j++) {
+        const start = fork.getPointAt(0.3 + j * 0.19)
+        const tip = start
+          .clone()
+          .add(
+            new T.Vector3(
+              0.39 * Math.sin(a + j * 2),
+              0.18 + random() * 0.34,
+              0.46 * Math.cos(a + j * 2),
+            ),
+          )
+        branch([start, tip], 0.034, 0.008, 4)
+        add(
+          j % 3 ? leaves : fronds,
+          tip.x,
+          tip.y,
+          tip.z,
+          0.85 + random() * 0.75,
+          0.52 + random() * 0.65,
+          a + j * 2,
+          random() * 0.92,
+          j % 3 ? 0xbbf8b6 : 0x7adfd6,
+        )
+      }
+    }
+  }
+  const maps = ['/bark.webp', '/bark-normal.webp'].map((path) => {
+    const map = new T.TextureLoader().load(path)
+    map.wrapS = map.wrapT = T.RepeatWrapping
+    return map
+  })
+  maps[0].colorSpace = T.SRGBColorSpace
+  const trunk = new T.Mesh(
+    mergeGeometries(limbs),
+    new T.MeshStandardMaterial({
+      map: maps[0],
+      normalMap: maps[1],
+      roughness: 0.87,
+    }),
+  )
+  trunk.castShadow = trunk.receiveShadow = true
+  scene.add(trunk)
+
+  const models = new GLTFLoader()
+  for (const [id, spots] of [
+    ['fern_02', fronds],
+    ['calathea_orbifolia_01', leaves],
+  ]) {
+    models.load('/' + id + '.glb', ({ scene: source }) => {
+      const variants = source.children
+      const { material } = variants[0]
+      material.alphaTest = 0.43
+      material.map.anisotropy = 4
+      material.alphaToCoverage = true
+      material.onBeforeCompile = (shader) => {
+        shader.uniforms.clock = clock
+        shader.vertexShader =
+          'uniform float clock;\n' +
+          shader.vertexShader.replace(
+            '#include <begin_vertex>',
+            `
+          vec3 transformed=position;
+          vec3 root=instanceMatrix[3].xyz;
+          if(length(vec2(abs(root.x)-32.,root.z))<12.55 || length(root.xz)<17.5){
+            float phase=clock*1.45+root.x*.72+root.z*.49;
+            transformed.xz+=position.y*position.y*vec2(.21*sin(phase)+.076*sin(2.2*phase+position.z*16.),.095*cos(phase));
+          }
+        `,
+          )
+        shader.fragmentShader = shader.fragmentShader
+          .replace(
+            '#include <color_fragment>',
+            `
+          float chlorophyll=diffuseColor.g;
+          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(chlorophyll),.47);
+          diffuseColor.rgb*=vec3(1.18,1.45,1.68);
+          #include <color_fragment>
+        `,
+          )
+          .replace(
+            '#include <opaque_fragment>',
+            `
+          float rim=pow(1.-saturate(dot(normal,geometryViewDir)),2.);
+          vec3 sunDir=mat3(viewMatrix)*normalize(vec3(51.,24.,-85.));
+          float scatter=pow(saturate(dot(-geometryViewDir,sunDir)),3.)*abs(dot(normal,sunDir));
+          outgoingLight+=diffuseColor.rgb*(.22+.62*rim+(!gl_FrontFacing ? .42 : .0)+scatter*1.95);
+          #include <opaque_fragment>
+        `,
+          )
+      }
+      variants.forEach(({ geometry }, k) => {
+        geometry.computeBoundingBox()
+        const size = geometry.boundingBox.getSize(new T.Vector3())
+        const group = spots.filter((_, i) => i % variants.length === k)
+        const plants = new T.InstancedMesh(geometry, material, group.length)
+        plants.name = id + ' / ' + k
+        const stem = new T.Object3D()
+        group.forEach(({ x, y, z, width, height, angle, tilt, tint }, i) => {
+          stem.position.set(x, y, z)
+          stem.rotation.set(tilt, angle, 0.08 * Math.sin(i), 'YXZ')
+          stem.scale.set(width / size.x, height / size.y, width / size.x)
+          stem.updateMatrix()
+          plants.setMatrixAt(i, stem.matrix)
+          plants.setColorAt(
+            i,
+            new T.Color(tint).multiplyScalar(1.2 + 0.32 * Math.cos(i * 2.7)),
+          )
+        })
+        plants.castShadow = plants.receiveShadow = true
+        scene.add(plants)
+      })
+    })
+  }
 }
 
 export function garden(scene, random, planters) {
@@ -240,106 +351,7 @@ export function garden(scene, random, planters) {
   strips.receiveShadow = true
   scene.add(strips)
   const clock = { value: 0 }
-  fans(scene, planters, random, clock)
-  function frond(rows, columns) {
-    const blade = new T.PlaneGeometry(1, 1, columns, rows)
-    const pos = blade.attributes.position
-    for (let i = 0; i < pos.count; i++) {
-      const t = pos.getY(i) + 0.5,
-        x = pos.getX(i)
-      pos.setXYZ(
-        i,
-        (x + 0.065 * Math.sin(t * 6.2)) *
-          Math.sin(t * Math.PI) ** 0.83 *
-          (1 - 0.19 * Math.sin(t * 38 + x) ** 8),
-        t - 0.58 * t * t + 0.065 * x * Math.sin(t * 8),
-        t * t * 0.78 +
-          Math.abs(x) *
-            (0.22 + 0.06 * Math.cos(39 * t)) *
-            Math.sin(t * Math.PI),
-      )
-    }
-    blade.computeVertexNormals()
-    return blade
-  }
-  const blade = frond(16, 4)
-  blade.userData.reflection = frond(6, 2)
-  const surface = document.createElement('canvas')
-  surface.width = 256
-  surface.height = 512
-  const context = surface.getContext('2d')
-  const gradient = context.createLinearGradient(0, 0, 0, 512)
-  gradient.addColorStop(0, '#c7ffff')
-  gradient.addColorStop(0.45, '#9fd1b5')
-  gradient.addColorStop(1, '#324249')
-  context.fillStyle = gradient
-  context.fillRect(0, 0, 256, 512)
-  for (let y = 0; y < 600; y += 8) {
-    context.strokeStyle = 'rgba(220,255,229,' + (0.12 + random() * 0.36) + ')'
-    context.beginPath()
-    context.moveTo(0, y - 66)
-    context.quadraticCurveTo(100, y - 30, 128, y)
-    context.quadraticCurveTo(156, y - 30, 256, y - 66)
-    context.stroke()
-  }
-  for (let y = 0; y < 512; y++) {
-    context.fillStyle = 'rgba(16,42,35,.28)'
-    context.fillRect(128 + 126 * Math.cos(y * 4.851), y, 2, 3)
-  }
-  context.fillStyle = '#c2ffdb'
-  context.fillRect(126, 0, 4, 512)
-  const veins = new T.CanvasTexture(surface)
-  const leaf = new T.MeshStandardMaterial({
-    map: veins,
-    bumpMap: veins,
-    bumpScale: 0.012,
-    side: T.DoubleSide,
-    roughness: 0.45,
-    emissiveMap: veins,
-    emissive: 0x07170f,
-  })
-  leaf.map.colorSpace = T.SRGBColorSpace
-  leaf.onBeforeCompile = (shader) => {
-    shader.uniforms.windTime = clock
-    shader.vertexShader =
-      'uniform float windTime;\n' +
-      shader.vertexShader.replace(
-        '#include <begin_vertex>',
-        `
-      vec3 transformed=position;
-      float phase=windTime*1.8+instanceMatrix[3].x*.64+instanceMatrix[3].z*.42;
-      transformed.x+=position.y*position.y*(.36*sin(phase)+.12*sin(phase*2.4));
-    `,
-      )
-  }
-  const plants = new T.InstancedMesh(blade, leaf, 1400)
-  const stem = new T.Object3D()
-  const color = new T.Color()
-  for (let i = 0; i < plants.count; i++) {
-    const angle = 0.71 + (Math.floor(i / 20) / 69) * (2 * Math.PI - 1.42)
-    const radius = 4.96 + random() * 0.21
-    const height = random() ** 2 * 1.52 + 0.35
-    stem.position.set(
-      radius * Math.sin(angle),
-      0.32,
-      -7.7 + radius * Math.cos(angle),
-    )
-    stem.rotation.set(
-      random() * 0.79 - 0.63,
-      i * 2.4,
-      0.32 * Math.sin(i * 3.7),
-      'YXZ',
-    )
-    stem.scale.set(height * (0.16 + 0.063 * Math.cos(i)), height, height * 0.73)
-    stem.updateMatrix()
-    plants.setMatrixAt(i, stem.matrix)
-    plants.setColorAt(
-      i,
-      color.setHSL(0.235 + random() * 0.23, 0.42, 0.16 + random() * 0.31),
-    )
-  }
-  plants.castShadow = plants.receiveShadow = true
-  scene.add(plants)
+  grove(scene, planters, random, clock)
   const pollen = new T.Points(
     new T.BufferGeometry().setFromPoints(
       Array.from(
@@ -349,94 +361,13 @@ export function garden(scene, random, planters) {
       ),
     ),
     new T.PointsMaterial({
-      size: 0.026,
+      size: 0.014,
       color: 0xffda92,
       transparent: true,
       opacity: 0.75,
     }),
   )
   scene.add(pollen)
-  const wood = new T.MeshStandardMaterial({
-    color: 0x635449,
-    roughness: 0.82,
-    bumpMap: leaf.bumpMap,
-    bumpScale: 0.026,
-  })
-  const crown = new T.InstancedMesh(blade, leaf, 360)
-  for (const side of [-1, 1]) {
-    const x = side * 5.6,
-      z = -8
-    const path = new T.CatmullRomCurve3([
-      new T.Vector3(x, 0, z),
-      new T.Vector3(x + 0.3, 2, z - 0.5),
-      new T.Vector3(x - 0.3, 3.5, z),
-      new T.Vector3(x, 5, z),
-    ])
-    const bark = new T.TubeGeometry(path, 48, 1, 16)
-    const position = bark.attributes.position
-    const offset = new T.Vector3()
-    for (let row = 0; row <= 48; row++) {
-      const t = row / 48,
-        centre = path.getPointAt(t)
-      for (let col = 0; col <= 16; col++) {
-        const i = row * 17 + col
-        const width =
-          0.085 +
-          0.16 * (1 - t) +
-          0.16 * Math.exp(-t * 13) +
-          0.019 * Math.sin(col * Math.PI * 0.75 + 6 * t)
-        offset
-          .fromBufferAttribute(position, i)
-          .sub(centre)
-          .multiplyScalar(width)
-          .add(centre)
-        position.setXYZ(i, offset.x, offset.y, offset.z)
-      }
-    }
-    bark.computeVertexNormals()
-    const trunk = new T.Mesh(bark, wood)
-    trunk.castShadow = true
-    scene.add(trunk)
-    const branches = []
-    for (let n = 0; n < 9; n++) {
-      const base = path.getPointAt(0.5 + 0.05 * n)
-      const tip = new T.Vector3(
-        x + Math.cos(n * 2.4) * 1.12,
-        3.55 + 0.19 * n,
-        z + Math.sin(n * 2.4) * 1.12,
-      )
-      const limb = new T.Mesh(
-        new T.CylinderGeometry(0.033, 0.105, base.distanceTo(tip), 8),
-        wood,
-      )
-      limb.position.lerpVectors(base, tip, 0.5)
-      limb.quaternion.setFromUnitVectors(
-        T.Object3D.DEFAULT_UP,
-        tip.clone().sub(base).normalize(),
-      )
-      scene.add(limb)
-      branches.push(tip)
-    }
-    for (let j = 0; j < 180; j++) {
-      const i = j + (side === 1 ? 180 : 0)
-      stem.position.copy(branches[j % 9])
-      stem.position.y += random() * 0.12
-      stem.rotation.set(random() * 1.5 - 0.55, i * 2.4, 0, 'YXZ')
-      stem.scale.set(
-        0.31 + Math.cos(i) * 0.105,
-        1.3 + random(),
-        1.46 + Math.sin(i * 1.7) * 0.4,
-      )
-      stem.updateMatrix()
-      crown.setMatrixAt(i, stem.matrix)
-      crown.setColorAt(
-        i,
-        color.setHSL(0.31 + random() * 0.17, 0.57, 0.23 + random() * 0.25),
-      )
-    }
-  }
-  crown.castShadow = true
-  scene.add(crown)
   return (camera, time, splash) => {
     if (splash) impact.set(splash.x, splash.z, time)
     pond.visible = camera.position.length() < 24 || camera.position.y > 3

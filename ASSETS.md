@@ -2,14 +2,17 @@
 
 The [MIT License](LICENSE) covers the original source code, including the generators for the geometry, procedural textures, instruments and synthesized ambient sound. The following files and dependencies have separate terms.
 
-## Surface maps
+## Models and surface maps
 
 | File under `public/` | Origin and contributors | Terms |
 | --- | --- | --- |
 | `regolith.webp`, `regolith-normal.webp` | [Moon Dusted 02](https://polyhaven.com/a/moon_dusted_02) by Greg Zaal, Rico Cilliers and Jenelle van Heerden. The 2K diffuse and OpenGL normal maps were converted to WebP. | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | `wear.jpg` | [Rusty Metal 02](https://polyhaven.com/a/rusty_metal_02) by Rob Tuytel. The 1K roughness map controls surface wear and dust. | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `moon_rock_02.glb`, `moon_rock_05.glb`, `moon_rock_07.glb` | [Moon Rock 02](https://polyhaven.com/a/moon_rock_02), [05](https://polyhaven.com/a/moon_rock_05) and [07](https://polyhaven.com/a/moon_rock_07) by Greg Zaal, Rico Cilliers and Jenelle van Heerden. Scans of Earth-based [lunar simulation materials](https://blog.polyhaven.com/moon). Meshes were simplified and textures packed as WebP. | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `calathea_orbifolia_01.glb`, `fern_02.glb` | [Calathea Orbifolia 01](https://polyhaven.com/a/calathea_orbifolia_01) and [Fern 02](https://polyhaven.com/a/fern_02), scanned by Rob Tuytel and modeled by Rico Cilliers. Adapted with foliage masks, compressed textures, new colors and wind animation. | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `bark.webp`, `bark-normal.webp` | [Bark Brown 02](https://polyhaven.com/a/bark_brown_02) by Rob Tuytel. Diffuse and OpenGL normals resized and converted to WebP. | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 
-[Poly Haven's asset license](https://polyhaven.com/license) permits copying, modification and redistribution of these maps, including commercial use.
+[Poly Haven's asset license](https://polyhaven.com/license) permits copying, modification and redistribution of these assets, including commercial use.
 
 ## Project artwork
 
@@ -17,10 +20,11 @@ The [MIT License](LICENSE) covers the original source code, including the genera
 | --- | --- |
 | `alloy.jpg`, `deck.jpg` | AI-assisted material artwork created for Space Inhabitats. Used on equipment, hulls and walkways. |
 | `firmament.jpg` | AI-assisted sky artwork created for Space Inhabitats. |
-| `aether.svg` | Project emblem drawn in SVG. |
-| `selene.webp` | In-engine screenshot of Selene Basin, captured from the walkway. |
+| `aether.png` | Aether emblem designed for this project with OpenAI ImageGen. |
+| `moon-base.jpg` | Social card with the Aether emblem and a frame from the game. |
+| `selene.webp`, `atrium.webp`, `gallery.webp` | In-engine captures of the walkway, atrium garden and laboratory gallery. |
 
-The project artwork is included for running and viewing this project. The code license does not grant a separate license to reuse or redistribute this artwork. Contact [0xtrou](https://github.com/0xtrou) about other uses or substitute your own files. The CC0 maps above retain their own terms.
+The project artwork is included for running and viewing this project. The code license does not grant a separate license to reuse or redistribute this artwork. Contact [0xtrou](https://github.com/0xtrou) about other uses or substitute your own files. The CC0 assets above retain their own terms.
 
 ## Fonts and runtime libraries
 

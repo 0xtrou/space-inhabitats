@@ -70,11 +70,6 @@ svg {
   stroke-width: 1.65;
   stroke-linecap: round;
 }
-strong svg {
-  width: 43px;
-  height: 43px;
-  stroke-width: 2.3;
-}
 footer,
 aside button,
 article {
@@ -298,4 +293,33 @@ article {
     14px 'IBM Plex Mono',
     monospace;
   letter-spacing: 0.1em;
+}
+
+.guide,
+#loading a {
+  color: var(--accent);
+  text-underline-offset: 4px;
+}
+.guide {
+  color: #fff;
+  margin-right: 12px;
+  font-size: 14px;
+  text-shadow: 0 1px 5px #000;
+}
+@media (max-width: 430px) {
+  strong {
+    font-size: 13px;
+    gap: 5px;
+  }
+  strong img {
+    width: 36px;
+    height: 36px;
+  }
+  aside {
+    gap: 5px;
+  }
+  .guide {
+    margin-right: 4px;
+    font-size: 13px;
+  }
 }

@@ -1,0 +1,175 @@
+@import '@fontsource/space-grotesk/latin-500.css';
+@import '@fontsource/ibm-plex-mono/latin-400.css';
+:root {
+  background: #080e14;
+  color: #f0f5f9;
+  font:
+    500 18px/1.6 'Space Grotesk',
+    sans-serif;
+  --accent: #a9eaea;
+  --line: #2a353f;
+}
+body {
+  max-width: 1180px;
+  margin: auto;
+  padding: 0 6vw;
+}
+header,
+footer,
+header a,
+.intro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+a {
+  color: var(--accent);
+  text-underline-offset: 4px;
+}
+header,
+footer {
+  font-size: 16px;
+  padding: 24px 0;
+  border-bottom: 1px solid var(--line);
+}
+header a:first-child {
+  letter-spacing: 0.23em;
+  color: inherit;
+  text-decoration: none;
+  gap: 10px;
+}
+header a:last-child,
+footer a:first-child {
+  border-radius: 2em;
+  background: var(--accent);
+  color: #09131c;
+  padding: 10px 21px;
+  text-decoration: none;
+}
+header a:hover,
+footer a:hover {
+  opacity: 0.8;
+}
+.intro {
+  margin: clamp(40px, 6vw, 84px) 0 36px;
+  align-items: flex-end;
+}
+.intro p {
+  max-width: 41ch;
+  margin: 0;
+}
+small,
+figcaption,
+dt {
+  font:
+    400 14px/1.5 'IBM Plex Mono',
+    monospace;
+  color: var(--accent);
+}
+small,
+figcaption {
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+}
+h1,
+h2 {
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.06em;
+  margin: 0;
+}
+h1 {
+  font-size: clamp(56px, 7.6vw, 104px);
+  margin-top: 12px;
+}
+h2 {
+  font-size: clamp(34px, 4vw, 48px);
+}
+p,
+dd {
+  color: #c0ccd6;
+}
+figure {
+  margin: 0;
+}
+figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+}
+figcaption {
+  margin-top: 12px;
+  font-size: 12px;
+}
+.tour {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 8%;
+  margin: 64px 0;
+}
+dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 1.1em;
+  align-items: baseline;
+  row-gap: 6px;
+  font-size: 16px;
+}
+dd {
+  margin: 0;
+}
+.colophon {
+  max-width: 66ch;
+  margin: 72px auto;
+}
+footer {
+  border-top: 1px solid var(--line);
+  border-bottom: 0;
+  padding: 32px 0 56px;
+}
+@media (max-width: 960px) {
+  .intro,
+  .tour {
+    display: block;
+  }
+  .intro p {
+    margin-top: 20px;
+    max-width: 60ch;
+  }
+  .tour section + section {
+    margin-top: 48px;
+  }
+}
+@media (max-width: 600px) {
+  :root {
+    font-size: 16px;
+  }
+  header,
+  footer {
+    font-size: 13px;
+  }
+  header a:last-child,
+  footer a:first-child {
+    padding: 9px 12px;
+  }
+  header a {
+    gap: 6px;
+  }
+  header img {
+    width: 30px;
+    height: 30px;
+  }
+  small,
+  dt {
+    font-size: 12px;
+  }
+  dl {
+    font-size: 14px;
+  }
+  .tour,
+  .colophon {
+    margin: 40px 0;
+  }
+}

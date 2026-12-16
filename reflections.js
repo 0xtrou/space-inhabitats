@@ -85,8 +85,7 @@ export function reflections(renderer, { scene, windows, windowGlass }) {
   const materials = new Set()
   const simplified = []
   scene.traverse((mesh) => {
-    const { material, geometry } = mesh
-    if (geometry?.userData.reflection) simplified.push({ mesh, geometry })
+    const { material } = mesh
     if (material?.metalness > 0.25) materials.add(material)
   })
   for (const material of materials) {
@@ -104,6 +103,11 @@ export function reflections(renderer, { scene, windows, windowGlass }) {
     }
   }
   T.DefaultLoadingManager.onLoad = () => {
+    simplified.length = 0
+    scene.traverse((mesh) => {
+      const { geometry } = mesh
+      if (geometry?.userData.reflection) simplified.push({ mesh, geometry })
+    })
     const pmrem = new T.PMREMGenerator(renderer)
     const visible = pool.visible
     pool.visible = false

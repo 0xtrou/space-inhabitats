@@ -6,6 +6,8 @@
 
 Walk through the atrium and follow the pool around to the glass labs. The west dome houses the growing bays and the east dome has the crew quarters. You can carry cargo, watch the train in the gallery windows or take off to see the solar field from above. There are no missions or timers.
 
+The [illustrated field guide](https://inhabitats.solo.engineer/guide/) is also available without WebGL or JavaScript.
+
 ## Controls
 
 | Input | Action |

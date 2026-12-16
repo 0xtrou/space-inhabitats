@@ -34,6 +34,15 @@ test('the gallery glass reflects passing trains and the pool tracks the viewer',
   const result = await page.evaluate(() => {
     const { camera, renderer, habitat, composer, reflect } = window.testScene
     renderer.setAnimationLoop(null)
+    const scans = habitat.scene.children
+      .filter((mesh) =>
+        /^(Moon rock |fern_02|calathea_orbifolia_01)/.test(mesh.name),
+      )
+      .map((mesh) => ({
+        name: mesh.name,
+        count: mesh.count,
+        textured: !!mesh.material.normalMap?.image,
+      }))
     const train = habitat.scene.getObjectByName('Selene Express')
     const a = Math.PI / 8
     camera.rotation.set(0.185, a, 0, 'YXZ')
@@ -62,6 +71,7 @@ test('the gallery glass reflects passing trains and the pool tracks the viewer',
     reflect(camera)
     composer.render(1 / 60)
     return {
+      scans,
       waterEye: pool.material.uniforms.eye.value.toArray(),
       appears: changes(passing),
       clears: changes(clear),
@@ -70,6 +80,15 @@ test('the gallery glass reflects passing trains and the pool tracks the viewer',
   })
   assert.deepEqual(errors, [])
   assert.equal(result.error, 0)
+  for (const [prefix, variants] of [
+    ['Moon rock ', 3],
+    ['fern_02', 4],
+    ['calathea_orbifolia_01', 5],
+  ]) {
+    const group = result.scans.filter((m) => m.name.startsWith(prefix))
+    assert.equal(group.length, variants)
+    assert.ok(group.every((m) => m.count > 0 && m.textured))
+  }
   assert.deepEqual(result.waterEye, [0, 1.95, -2])
   assert.ok(result.appears > 100)
   assert.ok(result.clears < result.appears * 0.05)

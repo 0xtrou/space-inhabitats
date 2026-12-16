@@ -1,3 +1,4 @@
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import * as T from 'three'
 import { Heightfield } from 'cannon-es'
 import { ImprovedNoise } from 'three/addons/math/ImprovedNoise.js'
@@ -143,6 +144,14 @@ export function landscape(scene, random) {
     texture.anisotropy = 4
   }
 
+  // Bake the soft contact under each rock into a single terrain mask.
+  const mask = document.createElement('canvas')
+  mask.width = mask.height = 2048
+  const ctx = mask.getContext('2d')
+  ctx.fillStyle = 'white'
+  ctx.fillRect(0, 0, 2048, 2048)
+  ctx.translate(1024, 1024)
+  ctx.scale(7, -7)
   const material = new T.MeshStandardMaterial({
     map: rock,
     normalMap: normal,
@@ -151,9 +160,15 @@ export function landscape(scene, random) {
     color: 0xb9cae4,
   })
   material.onBeforeCompile = (shader) => {
-    shader.fragmentShader = shader.fragmentShader.replace(
-      '#include <map_fragment>',
-      `
+    shader.uniforms.contacts = { value: contacts }
+    shader.fragmentShader =
+      'uniform sampler2D contacts;\n' +
+      shader.fragmentShader.replace(
+        '#include <map_fragment>',
+        `
+      #ifndef USE_INSTANCING
+        diffuseColor.rgb*=texture2D(contacts,vMapUv*(5.8*7./2048.)+.5).r;
+      #endif
       vec3 sampleRock=texture2D(map,vMapUv).rgb;
       float value=dot(sampleRock,vec3(.33,.45,.22));
       float silt=texture2D(map,vMapUv*.13).r;
@@ -161,33 +176,19 @@ export function landscape(scene, random) {
       float grit=texture2D(map,vMapUv*3.83).r;
       diffuseColor.rgb*=max(.021,value*.79-.049+.41*(silt-.21)+.45*(broad-.21)+.24*(grit-.21));
     `,
-    )
+      )
   }
+  const contacts = new T.CanvasTexture(mask)
   const land = new T.Mesh(terrain, material)
   land.receiveShadow = true
   scene.add(land)
-  const shard = new T.IcosahedronGeometry(1, 3)
-  const point = new T.Vector3()
-  const vertices = shard.attributes.position
-  for (let i = 0; i < vertices.count; i++) {
-    point.fromBufferAttribute(vertices, i)
-    const { x, y, z } = point
-    point.multiplyScalar(1 + 0.55 * noise.noise(2 * x, 1.7 * y, 2.4 * z))
-    vertices.setXYZ(i, point.x, Math.min(point.y, 0.72), point.z)
-  }
-  shard.computeVertexNormals()
-  const { normal: facets } = shard.attributes
-  const radial = new T.Vector3()
-  for (let i = 0; i < vertices.count; i++) {
-    radial.fromBufferAttribute(vertices, i).normalize()
-    point.fromBufferAttribute(facets, i).lerp(radial, 0.64).normalize()
-    facets.setXYZ(i, point.x, point.y, point.z)
-  }
+  const groups = [[], [], []]
+  const shard = new T.IcosahedronGeometry(1, 1)
   const stones = new T.InstancedMesh(shard, material, 2400)
   const gravel = new T.InstancedMesh(
     new T.IcosahedronGeometry(1, 0),
     material,
-    2400 * 4,
+    2400 * 8,
   )
   let boulders = 0,
     grains = 0
@@ -207,15 +208,31 @@ export function landscape(scene, random) {
     dummy.position.set(x, ground(x, z), z)
     dummy.rotation.set(random(), a, random())
     if (dummy.scale.y < 0.012) continue
+    // Leave a cleared bed for the elevated railway and its piers.
+    if (size > 0.21 && Math.abs(r - 52) < size + 0.86) continue
     dummy.updateMatrix()
-    stones.setColorAt(boulders, tint.setScalar(0.86 + 0.34 * Math.sin(i)))
-    stones.setMatrixAt(boulders++, dummy.matrix)
-    for (let j = 0; j < 4; j++) {
+    if (size > 0.045) {
+      const radius = size * 1.33 + 0.12
+      const shade = ctx.createRadialGradient(x, z, 0, x, z, radius)
+      shade.addColorStop(0, '#000f')
+      shade.addColorStop(0.45, '#000a')
+      shade.addColorStop(1, '#0000')
+      ctx.fillStyle = shade
+      ctx.fillRect(x - radius, z - radius, radius * 2, radius * 2)
+    }
+    if (size > 0.21) {
+      groups[i % 3].push({ x, z, size, i, angle: a, tilt: dummy.rotation.x })
+    } else {
+      stones.setColorAt(boulders, tint.setScalar(0.86 + 0.34 * Math.sin(i)))
+      stones.setMatrixAt(boulders++, dummy.matrix)
+    }
+    for (let j = 0; j < 8; j++) {
       const angle = i * 7.12 + j * 2.4
-      const d = 0.2 + size * 0.8 + j * 0.21
+      const d = size * (0.83 + 0.13 * j) + j * 0.18
       const sx = x + Math.cos(angle) * d,
         sz = z + Math.sin(angle) * d
-      const w = 0.018 + 0.084 * Math.abs(Math.sin(angle * 3))
+      const w =
+        0.014 + (0.074 + size * 0.078) * Math.abs(Math.sin(angle * 3)) ** 3
       dummy.scale.set(w, w * 0.4, w * 0.71)
       dummy.position.set(sx, ground(sx, sz), sz)
       dummy.updateMatrix()
@@ -227,6 +244,71 @@ export function landscape(scene, random) {
   gravel.count = grains
   gravel.receiveShadow = gravel.castShadow = true
   scene.add(stones, gravel)
+  const models = new GLTFLoader()
+  for (const [index, id] of ['02', '05', '07'].entries()) {
+    const placements = groups[index]
+    models.load('/moon_rock_' + id + '.glb', ({ scene: source }) => {
+      const { geometry, material } = source.children[0]
+      geometry.computeBoundingBox()
+      const extent = geometry.boundingBox.getSize(new T.Vector3())
+      const unit = 1.8 / Math.max(extent.x, extent.z)
+      geometry.scale(unit, unit, unit)
+      geometry.userData.reflection = new T.IcosahedronGeometry(
+        0.85,
+        0,
+      ).translate(0, 0.54, 0)
+      material.normalScale.setScalar(1.67)
+      material.onBeforeCompile = (shader) => {
+        shader.uniforms.grit = { value: rock }
+        shader.fragmentShader =
+          'uniform sampler2D grit;\n' +
+          shader.fragmentShader
+            .replace(
+              '#include <map_fragment>',
+              `
+          #include <map_fragment>
+          float dust=dot(diffuseColor.rgb,vec3(.28,.55,.17));
+          diffuseColor.rgb=mix(diffuseColor.rgb,dust*vec3(.79,.87,1.),.68);
+          vec3 local=cameraPosition-vViewPosition*mat3(viewMatrix);
+          vec2 stoneUv=local.xz+local.y*vec2(.66,-.72);
+          float sand=texture2D(grit,stoneUv*1.6).r;
+          float chips=texture2D(grit,stoneUv*.38).r;
+          diffuseColor.rgb*=clamp(.71+dust*2.4+(sand-.21)*2.7+(chips-.21)*1.75,.41,1.84);
+        `,
+            )
+            .replace(
+              '#include <opaque_fragment>',
+              `
+          vec3 bounce=normalize(mat3(viewMatrix)*vec3(-.65,.6,.46));
+          outgoingLight+=diffuseColor.rgb*vec3(.11,.14,.18)*saturate(dot(normal,bounce));
+          #include <opaque_fragment>
+        `,
+            )
+      }
+      material.map.anisotropy = 4
+      const rocks = new T.InstancedMesh(geometry, material, placements.length)
+      rocks.name = 'Moon rock ' + id
+      placements.forEach(({ x, z, size, angle, tilt, i }, slot) => {
+        const height = size * (0.42 + 0.44 * tilt)
+        dummy.scale.set(size, height, size * (0.72 + 0.23 * Math.sin(i)))
+        dummy.position.set(x, ground(x, z) - 0.29 * height, z)
+        dummy.rotation.set(
+          0.35 * (tilt - 0.5),
+          angle + i,
+          0.18 * Math.cos(i),
+          'YXZ',
+        )
+        dummy.updateMatrix()
+        rocks.setMatrixAt(slot, dummy.matrix)
+        rocks.setColorAt(
+          slot,
+          tint.setRGB(0.6, 0.68, 0.77).multiplyScalar(0.64 + 0.34 * tilt),
+        )
+      })
+      rocks.castShadow = rocks.receiveShadow = true
+      scene.add(rocks)
+    })
+  }
   return (camera) => {
     sky.position.copy(camera.position)
     stars.position.copy(camera.position)
