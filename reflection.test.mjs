@@ -3,7 +3,7 @@ import test from 'node:test'
 import { chromium } from 'playwright'
 import { createServer } from 'vite'
 
-test('the gallery glass reflects passing trains and the pool tracks the viewer', async (t) => {
+test('the gallery reflects trains and the pool responds to wind, taps and cargo', async (t) => {
   const server = await createServer({ server: { host: '127.0.0.1', port: 0 } })
   t.after(() => server.close())
   await server.listen()
@@ -62,22 +62,43 @@ test('the gallery glass reflects passing trains and the pool tracks the viewer',
     const empty = draw(a - 1),
       passing = draw(a - 0.184),
       clear = draw(a - 1)
-    const changes = (frame) =>
-      frame.reduce((n, v, i) => n + Number(Math.abs(empty[i] - v) > 20), 0)
-    const pool = habitat.scene.children.find((child) => child.isWater)
+    const changes = (frame, baseline = empty) =>
+      frame.reduce((n, v, i) => n + Number(Math.abs(baseline[i] - v) > 20), 0)
+    const { pool } = habitat
+    const { windHeight, eye } = pool.material.uniforms
     camera.position.set(0, 1.95, -2)
-    camera.rotation.set(-0.28, 0, 0)
+    camera.rotation.set(-0.4, 0, 0)
     habitat.update(camera, 1)
-    reflect(camera)
-    composer.render(1 / 60)
+    draw(0)
+    const initial = windHeight.value.image.data.slice()
+    habitat.update(camera, 1.6)
+    const usual = draw(0)
+    const moving = windHeight.value.image.data.some((v, i) => v !== initial[i])
+    // Compare the same instant with and without an earlier cargo impact.
+    habitat.update(camera, 1, { x: 0, z: -5.45 })
+    habitat.update(camera, 1.6)
+    const disturbed = changes(draw(0), usual)
     return {
       scans,
-      waterEye: pool.material.uniforms.eye.value.toArray(),
+      moving,
+      disturbed,
+      waterEye: eye.value.toArray(),
       appears: changes(passing),
       clears: changes(clear),
       error: gl.getError(),
     }
   })
+  await page.mouse.click(480, 270)
+  const hits = await page.evaluate(() =>
+    window.testScene.habitat.pool.material.uniforms.impacts.value
+      .filter((hit) => hit.w > 0)
+      .map((hit) => hit.toArray()),
+  )
+  assert.equal(hits.length, 2)
+  assert.ok(Math.abs(hits[1][0]) < 0.01 && Math.abs(hits[1][1] + 5.45) < 0.03)
+  assert.ok(hits[1][3] < hits[0][3])
+  assert.ok(result.moving)
+  assert.ok(result.disturbed > 100)
   assert.deepEqual(errors, [])
   assert.equal(result.error, 0)
   for (const [prefix, variants] of [

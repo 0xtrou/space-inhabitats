@@ -11,8 +11,15 @@ The [MIT License](LICENSE) covers the original source code, including the genera
 | `moon_rock_02.glb`, `moon_rock_05.glb`, `moon_rock_07.glb` | [Moon Rock 02](https://polyhaven.com/a/moon_rock_02), [05](https://polyhaven.com/a/moon_rock_05) and [07](https://polyhaven.com/a/moon_rock_07) by Greg Zaal, Rico Cilliers and Jenelle van Heerden. Scans of Earth-based [lunar simulation materials](https://blog.polyhaven.com/moon). Meshes were simplified and textures packed as WebP. | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | `calathea_orbifolia_01.glb`, `fern_02.glb` | [Calathea Orbifolia 01](https://polyhaven.com/a/calathea_orbifolia_01) and [Fern 02](https://polyhaven.com/a/fern_02), scanned by Rob Tuytel and modeled by Rico Cilliers. Adapted with foliage masks, compressed textures, new colors and wind animation. | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | `bark.webp`, `bark-normal.webp` | [Bark Brown 02](https://polyhaven.com/a/bark_brown_02) by Rob Tuytel. Diffuse and OpenGL normals resized and converted to WebP. | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `pebbles.webp` | [Dry River Pebbles](https://polyhaven.com/a/dry_river_pebbles) by Amal Kumar. The WebP diffuse map comes from [Sierra Water's terrain folder](https://patch.gg/rehan/sierra-water/files). | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 
 [Poly Haven's asset license](https://polyhaven.com/license) permits copying, modification and redistribution of these assets, including commercial use.
+
+## Water simulation
+
+`sierra.js` and `pool.js` adapt the portable wave spectrum, surface shading, caustics and lake optics from [Sierra Water by Rehan](https://patch.gg/rehan/sierra-water) at commit `f154e614c21097bb628c3a3f6ab4616e44db8ed8`. Copyright © 2026 Rehan and Sierra Water contributors. The [MIT notice](public/licenses/sierra-water.txt) ships with the game.
+
+The adaptation uses a shorter fetch, lunar gravity, a circular basin and the atrium's reflected scene. The game generates its wave textures at runtime. The original demo artwork, audio and baked data textures remain with Sierra Water under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 ## Project artwork
 

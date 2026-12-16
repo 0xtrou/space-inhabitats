@@ -46,7 +46,7 @@ uniform vec4 mirrorPlane;
   `,
   )
 
-export function reflections(renderer, { scene, windows, windowGlass }) {
+export function reflections(renderer, { scene, windows, windowGlass, pool }) {
   const size = 320,
     near = 0.065,
     far = 1250
@@ -67,7 +67,6 @@ export function reflections(renderer, { scene, windows, windowGlass }) {
   const look = new T.Vector3(),
     delta = new T.Vector3(),
     normal = new T.Vector3()
-  const pool = scene.children.find((child) => child.isWater)
   // Draw water while the cheaper reflection meshes are bound, before the main pass.
   const drawWater = pool.onBeforeRender
   const frustum = new T.Frustum()

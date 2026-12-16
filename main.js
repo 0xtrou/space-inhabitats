@@ -206,12 +206,25 @@ function look(dx, dy) {
     1.54,
   )
 }
+function tapWater(x, y) {
+  const { pool, domes } = habitat
+  if (!pool.visible || pos.length() > domes[0].inner) return false
+  const ray = new T.Raycaster()
+  ray.setFromCamera({ x, y }, camera)
+  const hit = ray.intersectObject(pool)[0]
+  if (!hit || hit.point.distanceTo(pool.position) > 4.5) return false
+  pool.ripple(hit.point.x, hit.point.z)
+  return true
+}
 $('main').onpointerdown = (e) => {
   if (!$('article').hidden) {
     help()
     return
   }
-  if (document.pointerLockElement) return
+  if (document.pointerLockElement) {
+    if (e.button === 0) tapWater(0, 0)
+    return
+  }
   drag = { x: e.clientX, y: e.clientY }
   $('main').setPointerCapture(e.pointerId)
 }
@@ -233,11 +246,16 @@ $('main').onwheel = (e) => {
 }
 $('main').onpointerup = (e) => {
   if (
-    e.pointerType === 'mouse' &&
+    e.button === 0 &&
     drag &&
     Math.hypot(e.clientX - startX, e.clientY - startY) < 4
   ) {
-    canvas.requestPointerLock?.()?.catch(() => {})
+    const wet = tapWater(
+      (2 * e.clientX) / innerWidth - 1,
+      1 - (2 * e.clientY) / innerHeight,
+    )
+    if (!wet && e.pointerType === 'mouse')
+      canvas.requestPointerLock?.()?.catch(() => {})
   }
   drag = null
 }

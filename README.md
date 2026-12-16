@@ -13,6 +13,7 @@ The [illustrated field guide](https://inhabitats.solo.engineer/guide/) is also a
 | Input | Action |
 | --- | --- |
 | Drag or click, then move the mouse | Look around |
+| Click or tap the water | Make ripples in the atrium pool. With the pointer locked, aim at the centre of the screen. |
 | Esc | Release the mouse or close help |
 | W A S D · Shift | Move · Move faster |
 | Space | Jump or ascend in flight |
@@ -38,6 +39,8 @@ npm run dev
 ## How the scene works
 
 Three.js renders the structures, plants, train and terrain as geometry. The sky uses a distant image. Walking and cannon-es cargo physics share a heightfield. The pool and nearby lab glass use planar reflections. A rotating cubemap updates reflections on other surfaces over several frames. Secondary views reuse simpler geometry to reduce GPU work.
+
+The atrium uses an adaptation of [Sierra Water by Rehan](https://patch.gg/rehan/sierra-water). Two bands of wind waves drive the surface, refracted view of the pebble bed and moving light patterns. Taps and falling cargo send rings across the water.
 
 ## License
 

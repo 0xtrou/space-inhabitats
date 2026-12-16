@@ -1514,7 +1514,7 @@ export function createHabitat() {
   }
   block(-5.6, -8, 0.6, 0.6, 5)
   block(5.6, -8, 0.6, 0.6, 5)
-  const wind = garden(scene, random, planters)
+  const { pool, update: wind } = garden(scene, random, planters)
   for (let i = 0; i < 40; i++) {
     block(
       4.6 * Math.sin((i * tau) / 40),
@@ -1585,6 +1585,7 @@ export function createHabitat() {
     shipping: sign('SELENE    /    COLD STORAGE    +04 C'),
     windows,
     windowGlass,
+    pool,
     zones,
     domes,
     obstacles,

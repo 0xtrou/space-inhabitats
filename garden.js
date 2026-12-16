@@ -1,37 +1,7 @@
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import * as T from 'three'
-import { Water } from 'three/addons/objects/Water.js'
-import { ImprovedNoise } from 'three/addons/math/ImprovedNoise.js'
-
-function waterNormals() {
-  const noise = new ImprovedNoise()
-  const pixels = new Uint8Array(256 * 256 * 4)
-  for (let i = 0; i < 256 * 256; i++) {
-    const x = i % 256,
-      y = Math.floor(i / 256)
-    pixels.set(
-      [
-        128 +
-          noise.noise(x * 0.14, y * 0.14, 3) * 23 +
-          noise.noise(x * 0.44, y * 0.44, 6) * 6,
-        128 +
-          noise.noise(x * 0.14, y * 0.14, 8) * 23 +
-          noise.noise(x * 0.44, y * 0.44, 7) * 6,
-        248,
-        255,
-      ],
-      i * 4,
-    )
-  }
-  const map = new T.DataTexture(pixels, 256, 256)
-  map.wrapS = map.wrapT = T.RepeatWrapping
-  map.generateMipmaps = true
-  map.minFilter = T.LinearMipmapLinearFilter
-  map.magFilter = T.LinearFilter
-  map.needsUpdate = true
-  return map
-}
+import { createPool } from './pool.js'
 
 function grove(scene, planters, random, clock) {
   const fronds = [],
@@ -264,51 +234,10 @@ function grove(scene, planters, random, clock) {
 }
 
 export function garden(scene, random, planters) {
-  const pond = new Water(new T.CircleGeometry(4.6, 128), {
-    textureWidth: 512,
-    textureHeight: 512,
-    waterNormals: waterNormals(),
-    waterColor: 0x0d494f,
-    sunColor: 0xffefd0,
-    distortionScale: 0.74,
-    sunDirection: new T.Vector3(0.4, 0.8, -0.4).normalize(),
-  })
-  pond.material.uniforms.size.value = 9
-  const impact = new T.Vector3(0, 0, -100)
-  pond.material.uniforms.impact = { value: impact }
-  pond.material.fragmentShader =
-    'uniform vec3 impact;\n' +
-    pond.material.fragmentShader
-      .replace(
-        'vec3 surfaceNormal =',
-        `
-    float age=time/.55-impact.z;
-    vec2 radial=worldPosition.xz-impact.xy;
-    float delta=length(radial)-age*1.7;
-    noise.xy+=radial/max(.01,length(radial))*cos(delta*13.)*exp(-delta*delta*2.-age)*.8;
-    vec3 surfaceNormal =`,
-      )
-      .replace(
-        'vec3 outgoingLight = albedo;',
-        `
-      // Refract the tiled liner through the disturbed surface.
-      vec2 bed=worldPosition.xz+.26*surfaceNormal.xz-.38*eyeDirection.xz;
-      float radius=length(bed-vec2(.0,-7.7));
-      vec2 cell=abs(fract(bed*2.65)-.5);
-      float grout=smoothstep(.47,.5,max(cell.x,cell.y));
-      float ripple=texture2D(normalSampler,bed*.09+time*.015).x+
-                   texture2D(normalSampler,bed*.18-time*.022).y-1.;
-      vec3 floorColor=waterColor*(.64+smoothstep(3.35,4.6,radius)*1.45+
-            .44*exp(-abs(ripple)*80.)-.19*grout);
-      vec3 outgoingLight=mix(floorColor*(.25+.75*theta), reflectionSample, reflectance+.076)
-          +specularLight*.13;
-    `,
-      )
-  pond.rotation.x = -Math.PI / 2
-  pond.position.set(0, 0.49, -7.7)
+  const pond = createPool()
   scene.add(pond)
   const liner = new T.Mesh(
-    new T.CylinderGeometry(4.94, 5.22, 0.34, 128),
+    new T.CylinderGeometry(4.94, 5.22, 0.22, 128),
     new T.MeshStandardMaterial({
       color: 0x18252d,
       metalness: 0.64,
@@ -368,15 +297,16 @@ export function garden(scene, random, planters) {
     }),
   )
   scene.add(pollen)
-  return (camera, time, splash) => {
-    if (splash) impact.set(splash.x, splash.z, time)
+  function update(camera, time, splash) {
     pond.visible = camera.position.length() < 24 || camera.position.y > 3
     clock.value = time
-    pond.material.uniforms.time.value = time * 0.55
+    pond.material.uniforms.time.value = time
+    if (splash) pond.ripple(splash.x, splash.z, 0.034)
     pollen.position.set(
       Math.sin(time * 0.62),
       1 + Math.sin(time * 0.84) * 0.35,
       -7,
     )
   }
+  return { pool: pond, update }
 }
