@@ -73,3 +73,19 @@ for (const fps of [30, 120]) {
     assert.ok(Math.abs(box.y - 0.74) < 0.06)
   })
 }
+
+test('held cargo follows a sprint and turn between physics steps', () => {
+  const { cargo, camera, scene } = setup(-3, 4)
+  const box = scene.children[3]
+  let previous, jitter = 0
+  for (let i = 0; i < 240; i++) {
+    camera.position.x += 8 / 120
+    camera.rotation.y = i / 240
+    assert.match(cargo.update(1 / 120, false).message, /Throw/)
+    assert.ok(Math.abs(box.quaternion.length() - 1) < 0.001)
+    const offset = box.position.x - camera.position.x
+    if (i > 120) jitter = Math.max(jitter, Math.abs(offset - previous))
+    previous = offset
+  }
+  assert.ok(jitter < 0.012, 'largest relative step in metres ' + jitter)
+})

@@ -161,6 +161,9 @@ export function createCargo(
     }
   })
   const from = new C.Vec3()
+  const lastTarget = new T.Vector3()
+  const step = 1 / 60
+  let remainder = 0
   function update(dt, flight) {
     from.copy(player)
     splash = undefined
@@ -177,6 +180,7 @@ export function createCargo(
       ) {
         if (held === box) release(0)
         p.set(x, 1, z)
+        box.previousPosition.copy(p)
         box.velocity.setZero()
         box.angularVelocity.setZero()
         box.wakeUp()
@@ -189,13 +193,6 @@ export function createCargo(
           release(0)
           continue
         }
-        for (const axis of ['x', 'y', 'z'])
-          box.velocity[axis] = T.MathUtils.clamp(
-            (target[axis] - p[axis]) * 9,
-            -8,
-            8,
-          )
-        box.angularVelocity.scale(0.8, box.angularVelocity)
         continue
       }
       if (flight || Math.abs(p.y - player.y) > 2.2) continue
@@ -213,10 +210,30 @@ export function createCargo(
         box.velocity.z = (dz / distance) * 3
       }
     }
-    world.step(1 / 60, dt, 10)
+    // Sample the hand at each physics tick, even when a frame spans several ticks.
+    remainder += dt
+    while (remainder >= step) {
+      remainder -= step
+      if (held) {
+        const t = 1 - remainder / dt
+        for (const axis of ['x', 'y', 'z']) {
+          const hand = T.MathUtils.lerp(lastTarget[axis], target[axis], t)
+          held.velocity[axis] = T.MathUtils.clamp(
+            (hand - held.position[axis]) * 16,
+            -14,
+            14,
+          )
+        }
+        held.angularVelocity.scale(0.8, held.angularVelocity)
+      }
+      world.step(step)
+    }
+    lastTarget.copy(target)
+    const alpha = remainder / step
     for (const { mesh, box } of cases) {
-      mesh.position.copy(box.position)
-      mesh.quaternion.copy(box.quaternion)
+      mesh.position.lerpVectors(box.previousPosition, box.position, alpha)
+      box.previousQuaternion.slerp(box.quaternion, alpha, box.interpolatedQuaternion)
+      mesh.quaternion.copy(box.interpolatedQuaternion)
     }
     const message = held
       ? 'E   Throw     ·     G   Drop'
