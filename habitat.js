@@ -12,14 +12,14 @@ const cylinder = new T.CylinderGeometry(1, 1, 1, 64)
 const globe = new T.SphereGeometry(1, 96, 48, 0, tau, 0, Math.PI / 2)
 const ring = new T.TorusGeometry(1, 0.012, 6, 80).rotateX(Math.PI / 2)
 const arch = new T.TorusGeometry(1, 0.014, 12, 72, Math.PI)
-const alloy = colorMap('/alloy.jpg')
+const alloy = colorMap(import.meta.env.BASE_URL + 'alloy.jpg')
 function surface(col, row) {
   const map = alloy.clone()
   map.offset.set(col * 0.5 + 0.005, row * 0.5 + 0.005)
   map.repeat.set(0.49, 0.49)
   return map
 }
-const wear = new T.TextureLoader().load('/wear.jpg')
+const wear = new T.TextureLoader().load(import.meta.env.BASE_URL + 'wear.jpg')
 wear.wrapS = wear.wrapT = T.RepeatWrapping
 const plating = surface(0, 1)
 const brushed = surface(0, 0)
@@ -134,7 +134,7 @@ const petal = new T.MeshStandardMaterial({
   roughness: 0.41,
 })
 const sterile = new T.MeshBasicMaterial({ color: new T.Color(1.7, 2.4, 3.2) })
-const deckMap = colorMap('/deck.jpg')
+const deckMap = colorMap(import.meta.env.BASE_URL + 'deck.jpg')
 deckMap.anisotropy = 8
 const deck = new T.MeshStandardMaterial({
   map: deckMap,

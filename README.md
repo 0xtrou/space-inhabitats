@@ -1,12 +1,12 @@
 # Space Inhabitats · Moon Base
 
-[Explore Selene Basin](https://inhabitats.solo.engineer/) in a desktop browser with WebGL 2, a keyboard and a mouse or trackpad.
+[Explore Selene Basin](https://opensource.solo.engineer/inhabitats/) in a desktop browser with WebGL 2, a keyboard and a mouse or trackpad.
 
-[![The walkway to the three illuminated domes of Selene Basin](public/selene.webp)](https://inhabitats.solo.engineer/)
+[![The walkway to the three illuminated domes of Selene Basin](public/selene.webp)](https://opensource.solo.engineer/inhabitats/)
 
 Walk through the atrium and follow the pool around to the glass labs. The west dome houses the growing bays and the east dome has the crew quarters. You can carry cargo, watch the train in the gallery windows or take off to see the solar field from above. There are no missions or timers.
 
-The [illustrated field guide](https://inhabitats.solo.engineer/guide/) is also available without WebGL or JavaScript.
+The [illustrated field guide](https://opensource.solo.engineer/inhabitats/guide/) is also available without WebGL or JavaScript.
 
 ## Controls
 

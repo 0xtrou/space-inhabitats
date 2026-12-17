@@ -152,7 +152,7 @@ const fragmentShader =
 
 export function createPool() {
   const wind = createSpectrum()
-  const bed = colorMap('/pebbles.webp')
+  const bed = colorMap(import.meta.env.BASE_URL + 'pebbles.webp')
   bed.wrapS = bed.wrapT = T.RepeatWrapping
   const pond = new Water(new T.RingGeometry(0, 4.6, 160, 52), {
     textureWidth: 1024,

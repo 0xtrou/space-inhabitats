@@ -144,7 +144,7 @@ function grove(scene, planters, random, clock) {
       }
     }
   }
-  const maps = ['/bark.webp', '/bark-normal.webp'].map((path) => {
+  const maps = [import.meta.env.BASE_URL + 'bark.webp', import.meta.env.BASE_URL + 'bark-normal.webp'].map((path) => {
     const map = new T.TextureLoader().load(path)
     map.wrapS = map.wrapT = T.RepeatWrapping
     return map
@@ -166,7 +166,7 @@ function grove(scene, planters, random, clock) {
     ['fern_02', fronds],
     ['calathea_orbifolia_01', leaves],
   ]) {
-    models.load('/' + id + '.glb', ({ scene: source }) => {
+    models.load(import.meta.env.BASE_URL + '' + id + '.glb', ({ scene: source }) => {
       const variants = source.children
       const { material } = variants[0]
       material.alphaTest = 0.43
