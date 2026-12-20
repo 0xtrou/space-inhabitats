@@ -65,7 +65,7 @@ export function landscape(scene, random) {
     new T.ShaderMaterial({
       side: T.BackSide,
       depthWrite: false,
-      uniforms: { panorama: { value: colorMap('/firmament.jpg') } },
+      uniforms: { panorama: { value: colorMap(import.meta.env.BASE_URL + 'firmament.jpg') } },
       vertexShader: `varying vec3 ray;
         void main() {
           ray=position;
@@ -137,8 +137,8 @@ export function landscape(scene, random) {
   distant.attributes = terrain.attributes
   terrain.userData.reflection = distant
   // Moon Dusted 02, Poly Haven (CC0)
-  const rock = colorMap('/regolith.webp')
-  const normal = loader.load('/regolith-normal.webp')
+  const rock = colorMap(import.meta.env.BASE_URL + 'regolith.webp')
+  const normal = loader.load(import.meta.env.BASE_URL + 'regolith-normal.webp')
   for (const texture of [rock, normal]) {
     texture.wrapS = texture.wrapT = T.RepeatWrapping
     texture.anisotropy = 4
@@ -247,7 +247,7 @@ export function landscape(scene, random) {
   const models = new GLTFLoader()
   for (const [index, id] of ['02', '05', '07'].entries()) {
     const placements = groups[index]
-    models.load('/moon_rock_' + id + '.glb', ({ scene: source }) => {
+    models.load(import.meta.env.BASE_URL + 'moon_rock_' + id + '.glb', ({ scene: source }) => {
       const { geometry, material } = source.children[0]
       geometry.computeBoundingBox()
       const extent = geometry.boundingBox.getSize(new T.Vector3())

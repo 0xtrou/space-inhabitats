@@ -123,7 +123,7 @@ film.material.fragmentShader = film.material.fragmentShader
 composer.addPass(film)
 const cargo = createCargo(habitat, camera)
 if (new URLSearchParams(location.search).get('lab') === 'thermal') {
-  const url = new URL('physz/runtime.js', document.baseURI).href
+  const url = import.meta.env.BASE_URL + 'physz/runtime.js'
   const controller = new AbortController()
   const output = document.createElement('output')
   output.style.cssText = 'position:fixed;bottom:12px;left:12px;background:#101820dd;color:white;padding:8px;pointer-events:none'
