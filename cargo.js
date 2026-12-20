@@ -1,3 +1,4 @@
+import { cargoThermal } from './cargo-thermal.js'
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import * as C from 'cannon-es'
@@ -113,6 +114,7 @@ export function createCargo(
     scene.add(mesh)
     return { mesh, box: body(x, 0.56, z, 0.81, 0.78, 0.8, 5), x, z }
   })
+  let thermal
   let held, nearby
   const forward = new T.Vector3()
   const target = new T.Vector3()
@@ -227,6 +229,7 @@ export function createCargo(
         held.angularVelocity.scale(0.8, held.angularVelocity)
       }
       world.step(step)
+      thermal?.afterStep(world.contacts)
     }
     lastTarget.copy(target)
     const alpha = remainder / step
@@ -242,5 +245,9 @@ export function createCargo(
         : ''
     return { message, splash }
   }
-  return { interact, release, update }
+  return { interact, release, update,
+    enableHeat(sdk) { thermal ??= cargoThermal(sdk, cases) },
+    temperatures() { return thermal?.read() },
+    dispose() { thermal?.dispose(); thermal = undefined },
+  }
 }

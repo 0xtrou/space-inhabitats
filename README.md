@@ -45,3 +45,7 @@ The atrium uses an adaptation of [Sierra Water by Rehan](https://patch.gg/rehan/
 ## License
 
 The original source code is available under the [MIT License](LICENSE). See [Asset sources and rights](ASSETS.md) for artwork, textures, fonts and dependency notices.
+
+### Optional PhysZ cargo experiment
+
+Copy the built PhysZ SDK JavaScript files, LICENSE and THIRD_PARTY_NOTICES into `public/physz/`. Run `node --test cargo.test.mjs thermal.test.mjs` and open the game with `?lab=thermal`. The readout follows six cases in spawn order. Each case exchanges heat with a separate ideal support sample while touching a static collider. A contact observed after a Cannon step affects the following thermal tick. Cannon retains sole authority over motion and gravity. Omit the query to run without the SDK.

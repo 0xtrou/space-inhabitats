@@ -122,6 +122,29 @@ film.material.fragmentShader = film.material.fragmentShader
   )
 composer.addPass(film)
 const cargo = createCargo(habitat, camera)
+if (new URLSearchParams(location.search).get('lab') === 'thermal') {
+  const url = new URL('physz/runtime.js', document.baseURI).href
+  const controller = new AbortController()
+  const output = document.createElement('output')
+  output.style.cssText = 'position:fixed;bottom:12px;left:12px;background:#101820dd;color:white;padding:8px;pointer-events:none'
+  let timer
+  window.addEventListener('pagehide', event => {
+    if (event.persisted) return
+    controller.abort()
+    clearInterval(timer)
+    cargo.dispose()
+    output.remove()
+  })
+  import(/* @vite-ignore */ url).then(m => m.initialize(controller.signal)).then(sdk => {
+    if (controller.signal.aborted) return
+    cargo.enableHeat(sdk)
+    document.body.append(output)
+    timer = setInterval(() => {
+      const values = cargo.temperatures().temperaturesK
+      output.textContent = 'Cargo · K  ' + values.filter((_, i) => i % 2 === 0).map(v => v.toFixed(1)).join(' / ')
+    }, 250)
+  }).catch(error => { if (!controller.signal.aborted) console.error(error) })
+}
 const reflect = reflections(renderer, habitat)
 const prompt = document.createElement('div')
 prompt.id = 'action'
